@@ -3,7 +3,20 @@ import type { ErrorRequestHandler, RequestHandler } from "express"
 interface ErrorResponse {
   error: {
     code: string
+    details?: unknown
     message: string
+  }
+}
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly details?: unknown,
+  ) {
+    super(message)
+    this.name = "ApiError"
   }
 }
 
@@ -29,6 +42,21 @@ export const errorHandler: ErrorRequestHandler = (
       error: {
         code: "INVALID_JSON",
         message: "Request body contains invalid JSON",
+      },
+    } satisfies ErrorResponse)
+    return
+  }
+
+  if (error instanceof ApiError) {
+    if (error.status >= 500) {
+      request.log.error({ error }, "API request failed")
+    }
+
+    response.status(error.status).json({
+      error: {
+        code: error.code,
+        message: error.message,
+        ...(error.details === undefined ? {} : { details: error.details }),
       },
     } satisfies ErrorResponse)
     return

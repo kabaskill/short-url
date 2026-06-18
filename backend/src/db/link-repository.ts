@@ -35,6 +35,12 @@ export interface CreateLinkResult {
   link: Link
 }
 
+export interface LinkStore {
+  createOrReuse(input: CreateLinkInput): Promise<CreateLinkResult>
+  incrementVisitsByCode(code: string): Promise<Link | null>
+  list(): Promise<Link[]>
+}
+
 export class LinkCodeConflictError extends Error {
   readonly code: string
 
@@ -45,7 +51,7 @@ export class LinkCodeConflictError extends Error {
   }
 }
 
-export class LinkRepository {
+export class LinkRepository implements LinkStore {
   constructor(private readonly database: Sql) {}
 
   async createOrReuse(input: CreateLinkInput): Promise<CreateLinkResult> {

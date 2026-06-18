@@ -11,7 +11,9 @@ import {
   closeDatabase,
   createDatabase,
 } from "./db/database.js"
+import { LinkRepository } from "./db/link-repository.js"
 import { runMigrations } from "./db/migrator.js"
+import { LinkService } from "./links/link-service.js"
 import { logger } from "./logger.js"
 
 let database: Sql | undefined
@@ -24,10 +26,13 @@ async function start(): Promise<void> {
   database = activeDatabase
 
   await runMigrations(activeDatabase)
+  const linkRepository = new LinkRepository(activeDatabase)
+  const linkService = new LinkService(linkRepository, config.publicBaseUrl)
 
   const app = createApp({
     frontendOrigin: config.frontendOrigin,
     healthCheck: () => checkDatabase(activeDatabase),
+    linkService,
     logger,
   })
 

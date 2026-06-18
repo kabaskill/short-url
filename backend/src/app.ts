@@ -4,17 +4,21 @@ import type { Logger } from "pino"
 import { pinoHttp } from "pino-http"
 
 import { errorHandler, notFoundHandler } from "./errors.js"
+import { createLinksRouter } from "./links/links-router.js"
+import type { LinkService } from "./links/link-service.js"
 import { logger as defaultLogger } from "./logger.js"
 
 export interface AppOptions {
   frontendOrigin: string
   healthCheck?: () => Promise<void>
+  linkService?: LinkService
   logger?: Logger
 }
 
 export function createApp({
   frontendOrigin,
   healthCheck = async () => undefined,
+  linkService,
   logger = defaultLogger,
 }: AppOptions): Express {
   const app = express()
@@ -43,6 +47,10 @@ export function createApp({
       })
     }
   })
+
+  if (linkService) {
+    app.use(createLinksRouter(linkService))
+  }
 
   app.use(notFoundHandler)
   app.use(errorHandler)
