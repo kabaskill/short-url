@@ -14,8 +14,29 @@ describe("application foundation", () => {
     const response = await request(app).get("/health")
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ status: "ok" })
+    expect(response.body).toEqual({
+      status: "ok",
+      database: "ok",
+    })
     expect(response.headers["x-powered-by"]).toBeUndefined()
+  })
+
+  it("returns unavailable when the dependency check fails", async () => {
+    const unavailableApp = createApp({
+      frontendOrigin: "http://localhost:5173",
+      healthCheck: async () => {
+        throw new Error("Database unavailable")
+      },
+      logger: pino({ level: "silent" }),
+    })
+
+    const response = await request(unavailableApp).get("/health")
+
+    expect(response.status).toBe(503)
+    expect(response.body).toEqual({
+      status: "unavailable",
+      database: "unavailable",
+    })
   })
 
   it("returns a structured response for unknown routes", async () => {

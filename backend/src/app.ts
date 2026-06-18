@@ -8,11 +8,13 @@ import { logger as defaultLogger } from "./logger.js"
 
 export interface AppOptions {
   frontendOrigin: string
+  healthCheck?: () => Promise<void>
   logger?: Logger
 }
 
 export function createApp({
   frontendOrigin,
+  healthCheck = async () => undefined,
   logger = defaultLogger,
 }: AppOptions): Express {
   const app = express()
@@ -26,8 +28,20 @@ export function createApp({
   )
   app.use(express.json({ limit: "16kb" }))
 
-  app.get("/health", (_request, response) => {
-    response.status(200).json({ status: "ok" })
+  app.get("/health", async (request, response) => {
+    try {
+      await healthCheck()
+      response.status(200).json({
+        status: "ok",
+        database: "ok",
+      })
+    } catch (error) {
+      request.log.warn({ error }, "Health check failed")
+      response.status(503).json({
+        status: "unavailable",
+        database: "unavailable",
+      })
+    }
   })
 
   app.use(notFoundHandler)
