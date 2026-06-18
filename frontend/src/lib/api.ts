@@ -14,6 +14,10 @@ const shortenResponseSchema = z.object({
   link: publicLinkSchema,
 })
 
+const linksResponseSchema = z.object({
+  links: z.array(publicLinkSchema),
+})
+
 const apiErrorSchema = z.object({
   error: z.object({
     code: z.string(),
@@ -24,6 +28,7 @@ const apiErrorSchema = z.object({
 
 export type PublicLink = z.infer<typeof publicLinkSchema>
 export type ShortenResponse = z.infer<typeof shortenResponseSchema>
+export type LinksResponse = z.infer<typeof linksResponseSchema>
 
 export class ApiError extends Error {
   readonly code: string
@@ -49,6 +54,11 @@ export async function shortenUrl(url: string): Promise<ShortenResponse> {
     },
     body: JSON.stringify({ url }),
   })
+}
+
+export async function getLinks(): Promise<PublicLink[]> {
+  const response = await request("/links", linksResponseSchema)
+  return response.links
 }
 
 async function request<TSchema extends z.ZodType>(

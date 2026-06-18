@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { ApiError, shortenUrl } from "./api"
+import { ApiError, getLinks, shortenUrl } from "./api"
 
 const validResponse = {
   created: true,
@@ -75,6 +75,34 @@ describe("shortenUrl", () => {
 
     await expect(shortenUrl("https://example.com")).rejects.toMatchObject({
       code: "NETWORK_ERROR",
+    } satisfies Partial<ApiError>)
+  })
+})
+
+describe("getLinks", () => {
+  it("loads and validates the links list", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ links: [validResponse.link] }), {
+        status: 200,
+      })
+    )
+
+    await expect(getLinks()).resolves.toEqual([validResponse.link])
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://localhost:3000/links",
+      undefined
+    )
+  })
+
+  it("rejects an invalid links response", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ links: [{ id: "invalid" }] }), {
+        status: 200,
+      })
+    )
+
+    await expect(getLinks()).rejects.toMatchObject({
+      code: "INVALID_RESPONSE",
     } satisfies Partial<ApiError>)
   })
 })
