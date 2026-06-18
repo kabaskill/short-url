@@ -1,21 +1,22 @@
-import { Button } from "@/components/ui/button"
 
-export function App() {
+import { ShortenForm } from "@/components/shorten-form"
+
+export default function App() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
+    <main className="min-h-svh overflow-hidden bg-background">
+
+      <div className="mx-auto flex w-full max-w-3xl flex-col px-5 py-16 sm:px-8 sm:py-24">
+        <header className="mb-10 text-center">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Kürzer 3000
+          </h1>
+          <p className="mx-auto mt-3 max-w-xl text-balance text-muted-foreground">
+            Makes your links shorter and your life easier
+          </p>
+        </header>
+
+        <ShortenForm />
       </div>
-    </div>
+    </main>
   )
 }
-
-export default App
