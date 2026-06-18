@@ -77,11 +77,14 @@ export function ShortenForm({ onShortened }: ShortenFormProps) {
 
   return (
     <section aria-labelledby="shorten-heading" className="p-4 sm:p-8">
+      <h2 className="sr-only" id="shorten-heading">
+        Create a short link
+      </h2>
       <form noValidate onSubmit={handleSubmit}>
-        <label className="text-md font-medium" htmlFor="destination-url">
+        <label className="text-base font-medium" htmlFor="destination-url">
           Destination URL
         </label>
-        <div className="mt-2 flex gap-4">
+        <div className="mt-2 flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <LinkSimpleIcon
               aria-hidden="true"
@@ -106,7 +109,12 @@ export function ShortenForm({ onShortened }: ShortenFormProps) {
               value={url}
             />
           </div>
-          <Button disabled={isSubmitting} size="lg" type="submit" className="max-w-fit">
+          <Button
+            className="h-11 w-full sm:w-auto"
+            disabled={isSubmitting}
+            size="lg"
+            type="submit"
+          >
             {isSubmitting ? (
               <>
                 <SpinnerGapIcon

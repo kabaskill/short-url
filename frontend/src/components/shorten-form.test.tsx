@@ -21,6 +21,14 @@ afterEach(() => {
 })
 
 describe("ShortenForm", () => {
+  it("provides an accessible name for the shortening region", () => {
+    render(<ShortenForm />)
+
+    expect(
+      screen.getByRole("region", { name: "Create a short link" })
+    ).toBeVisible()
+  })
+
   it("validates the URL before sending a request", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch")
     const user = userEvent.setup()

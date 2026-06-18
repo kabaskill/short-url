@@ -10,8 +10,7 @@ The Compose stack runs three independent containers:
 - `backend`: the compiled Node.js and Express API
 - `db`: PostgreSQL with a persistent named volume
 
-Nginx is intentionally not used. This setup is intended for local development
-and demonstration rather than production hosting.
+This setup is intended for local development.
 
 ### Start the stack
 
